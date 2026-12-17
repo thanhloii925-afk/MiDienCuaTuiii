@@ -481,7 +481,11 @@ const handRotY = currentRotationY;
 
         function startSystem() {
             document.getElementById('btnStart').style.display = 'none';
-            bgMusic.play().catch(e => console.log(e));
+            bgMusic.play().then(() => {
+    console.log("Music playing!");
+}).catch(e => {
+    console.error("Music error:", e);
+});
             init3D();
 
             const video = document.getElementsByClassName('input_video')[0];
