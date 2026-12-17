@@ -88,7 +88,13 @@
         bgMusic.loop = true; bgMusic.volume = 1.0;
 
         const loader = new THREE.TextureLoader();
-        const photoFiles = ['./image1.jpg', './image2.jpg', './image3.jpg', './image4.jpg', './image5.jpg'];
+        const photoFiles = [
+    './image1.jpg?v=2',
+    './image2.jpg?v=2',
+    './image3.jpg?v=2',
+    './image4.jpg?v=2',
+    './image5.jpg?v=2'
+];
         const photoTextures = [];
         photoFiles.forEach((f, i) => photoTextures[i] = loader.load(f));
 
