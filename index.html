@@ -358,7 +358,7 @@ let lastHandX = null;
             const count = positions.length / 3;
             
             if (targetState === 'TREE') {
-                group.rotation.y += 0.003;
+                group.rotation.y = currentRotationY;
                 
                 for(let i=0; i<count; i++) {
                     sizes[i] = baseSize;
@@ -378,7 +378,7 @@ let lastHandX = null;
                 group.geometry.attributes.size.needsUpdate = true;
 
             } else if (targetState === 'HEART') {
-                group.rotation.y = 0;
+                group.rotation.y = currentRotationY;
                 const beatScale = 1 + Math.abs(Math.sin(time * 3)) * 0.05;
                 group.scale.set(beatScale, beatScale, beatScale);
 
@@ -394,7 +394,7 @@ let lastHandX = null;
             } else {
                 // EXPLODE
                 group.scale.set(1,1,1);
-                group.rotation.y += (handRotY - group.rotation.y) * 0.1;
+                group.rotation.y = currentRotationY;
 
                 // size, color
                 for(let i=0; i<count; i++) {
@@ -416,7 +416,8 @@ let lastHandX = null;
             requestAnimationFrame(animate);
             const time = Date.now() * 0.001;
             const speed = 0.08;
-            const handRotY = (handX - 0.5) * 2.0;
+            currentRotationY += (targetRotationY - currentRotationY) * 0.18;
+const handRotY = currentRotationY;
             updateParticleGroup(groupGold, 'gold', state, speed, handRotY, time);
             updateParticleGroup(groupRed, 'red', state, speed, handRotY, time);
             updateParticleGroup(groupGift, 'gift', state, speed, handRotY, time);
@@ -505,7 +506,18 @@ let lastHandX = null;
 
                 if(results.multiHandLandmarks.length > 0) {
                     const lm = results.multiHandLandmarks[0];
-                    handX = lm[9].x; 
+                    const newHandX = 1 - lm[9].x;
+
+if (lastHandX !== null) {
+    let delta = newHandX - lastHandX;
+
+    if (delta > 0.5) delta -= 1;
+    if (delta < -0.5) delta += 1;
+
+    targetRotationY += delta * Math.PI * 4;
+}
+
+lastHandX = newHandX;
                     const tips = [8,12,16,20]; const wrist = lm[0];
                     let openDist = 0; tips.forEach(i => openDist += Math.hypot(lm[i].x-wrist.x, lm[i].y-wrist.y));
                     const avgDist = openDist / 4;
@@ -519,8 +531,9 @@ let lastHandX = null;
                         state = 'EXPLODE'; 
                     }
                 } else {
-                    state = 'TREE'; 
-                }
+    state = 'TREE';
+    lastHandX = null;
+}
             });
 
             const cameraUtils = new Camera(video, {
